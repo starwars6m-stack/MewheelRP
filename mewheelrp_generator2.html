@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MewheelRP - Générateur Complet</title>
+<style>
+body{margin:0;font-family:Inter,sans-serif;background:#070707;color:#d4a645;display:flex;flex-direction:column;min-height:100vh;}
+.header{display:flex;justify-content:space-between;align-items:center;padding:18px;font-size:24px;font-weight:700;border-bottom:3px solid rgba(212,166,69,0.12);}
+.menu-button{background:transparent;border:2px solid #d4a645;color:#d4a645;padding:6px 12px;border-radius:6px;cursor:pointer;transition:0.3s;}
+.menu-button:hover{background:#d4a645;color:#070707;}
+.main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;}
+.panel{display:none;flex-direction:column;align-items:center;gap:12px;width:100%;max-width:600px;}
+.panel.active{display:flex;}
+input, button, textarea{font-family:inherit;font-size:14px;}
+input{padding:8px;border-radius:6px;border:1px solid rgba(212,166,69,0.3);background:#0b0b0b;color:#d4a645;}
+button{padding:10px 16px;border-radius:8px;border:2px solid #d4a645;background:transparent;color:#d4a645;cursor:pointer;transition:0.3s;}
+button:hover{background:#d4a645;color:#070707;}
+.wheel-card{background:rgba(0,0,0,0.3);padding:12px;border-radius:12px;border:1px solid rgba(212,166,69,0.06);width:100%;text-align:center;}
+.wheel-vis{position:relative;width:220px;height:220px;margin:auto;border-radius:50%;overflow:hidden;border:6px solid rgba(212,166,69,0.9);}
+.pointer{position:absolute;left:50%;top:-12px;transform:translateX(-50%);width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-bottom:18px solid #d4a645;z-index:2;}
+.wheel-spokes{position:absolute;inset:0;transform-origin:center center;transition:transform 4s cubic-bezier(.25,.9,.3,1.1);}
+.slice{position:absolute;left:50%;top:50%;transform-origin:0 0;padding:6px 10px;border-right:1px solid rgba(212,166,69,0.06);color:#d4a645;font-weight:600;font-size:13px;text-align:left;box-sizing:border-box;border-radius:2px;}
+.result-box{margin-top:8px;padding:12px;border-radius:12px;background:rgba(255,255,255,0.02);border:1px solid rgba(212,166,69,0.06);width:100%;white-space:pre-wrap;}
+.selected-values{margin-top:6px;color:#f5d58a;font-weight:600;}
+.character-list{display:flex;flex-direction:column;gap:12px;width:100%;max-width:600px;}
+.character-card{border:1px solid rgba(212,166,69,0.3);padding:12px;border-radius:12px;background:rgba(0,0,0,0.3);}
+.character-card img{width:100%;max-width:200px;border-radius:8px;margin-bottom:8px;}
+.spin-button{margin-top:6px;}
+.next-button{margin-top:6px;}
+</style>
+</head>
+<body>
+<div class="header">
+    MewheelRP
+    <button class="menu-button" onclick="returnMenu()">Menu</button>
+</div>
+<div class="main">
+<!-- Menu Panel -->
+<div id="menuPanel" class="panel active">
+<h2>Menu</h2>
+<button onclick="nextPanel('name')">Créer un personnage</button>
+<button onclick="showSavedCharacters()">Mes personnages</button>
+<button onclick="showArena()">Arène</button>
+</div>
+
+<!-- Nom Panel -->
+<div id="namePanel" class="panel">
+<h2>Nom du personnage</h2>
+<input id="charNameInput" type="text" placeholder="Nom du personnage">
+<button onclick="nextPanel('species')">Valider et continuer</button>
+</div>
+
+<!-- Espèce Panel -->
+<div id="speciesPanel" class="panel">
+<h2>Espèce</h2>
+<div class="wheel-card">
+<div class="wheel-vis" id="wheelSpecies"><div class="pointer"></div><div class="wheel-spokes"></div></div>
+<textarea id="inputSpecies" rows="50">
+Humain (100)
+Saiyan (900)
+Dragon (950)
+Titan (750)
+Jedi (600)
+Sith (650)
+Terminator (900)
+Kraken (900)
+Phoenix (850)
+Ninja (500)
+Hokage (700)
+Mutant (500)
+Kryptonien (1000)
+Asgardien (800)
+Atlante (700)
+Inhumain (500)
+X-Men (600)
+Ewok (150)
+Wookiee (400)
+Twi'lek (250)
+Raptor (350)
+T-Rex (500)
+Tricératops (450)
+Nain (200)
+Elfe (300)
+Hobbit (100)
+Orc (250)
+Balrog (800)
+Minotaure (400)
+Cyclope (350)
+Sirène (200)
+Vampire (300)
+Chimère (600)
+Fée (150)
+Démon (600)
+Kaiju (950)
+Hobbit (100)
+Vulcain (300)
+Gungan (200)
+Cyberman (700)
+Dalek (800)
+Chimera Ant (750)
+Shinigami (600)
+Héros Marvel (900)
+Villain DC (850)
+Akuma (700)
+Zoan Fruit User (650)
+Triton (300)
+Ange (800)
+Déchu (400)
+</textarea>
+<button class="spin-button" onclick="spinOnly('species')">Spin</button>
+<button class="next-button" onclick="goNext('species','force')">Suivant</button>
+<div class="selected-values" id="selectedSpecies">Sélection: -</div>
+</div>
+</div>
+
+
+<!-- Force Panel -->
+<div id="forcePanel" class="panel">
+<h2>Force</h2>
+<div class="wheel-card">
+<div class="wheel-vis" id="wheelForce"><div class="pointer"></div><div class="wheel-spokes"></div></div>
+<textarea id="inputForce" rows="10">Faible (10)
+Fragile (20)
+Moyen (30)
+Endurant (40)
+Solide (50)
+Puissant (60)
+Hercule (70)
+Titan (80)
+Légendaire (90)
+Divin (100)</textarea>
+<button class="spin-button" onclick="spinOnly('force')">Spin</button>
+<button class="next-button" onclick="goNext('force','speed')">Suivant</button>
+<div class="selected-values" id="selectedForce">Sélection: -</div>
+</div>
+</div>
+
+<!-- Vitesse Panel -->
+<div id="speedPanel" class="panel">
+<h2>Vitesse</h2>
+<div class="wheel-card">
+<div class="wheel-vis" id="wheelSpeed"><div class="pointer"></div><div class="wheel-spokes"></div></div>
+<textarea id="inputSpeed" rows="10">Super lent (10)
+Très lent (20)
+Lent (30)
+Moyen (40)
+Rapide (50)
+Très rapide (60)
+Supersonique (70)
+Hyper rapide (80)
+Éclair (90)
+Ultra rapide (100)</textarea>
+<button class="spin-button" onclick="spinOnly('speed')">Spin</button>
+<button class="next-button" onclick="goNext('speed','resistance')">Suivant</button>
+<div class="selected-values" id="selectedSpeed">Sélection: -</div>
+</div>
+</div>
+
+<!-- Résistance Panel -->
+<div id="resistancePanel" class="panel">
+<h2>Résistance</h2>
+<div class="wheel-card">
+<div class="wheel-vis" id="wheelResistance"><div class="pointer"></div><div class="wheel-spokes"></div></div>
+<textarea id="inputResistance" rows="10">Fragile (10)
+Faible (20)
+Moyenne (30)
+Endurant (40)
+Robuste (50)
+Fortifié (60)
+Invincible (70)
+Titanesque (80)
+Inébranlable (90)
+Immortel (100)</textarea>
+<button class="spin-button" onclick="spinOnly('resistance')">Spin</button>
+<button class="next-button" onclick="goNext('resistance','intelligence')">Suivant</button>
+<div class="selected-values" id="selectedResistance">Sélection: -</div>
+</div>
+</div>
+
+<!-- Intelligence Panel -->
+<div id="intelligencePanel" class="panel">
+<h2>Intelligence</h2>
+<div class="wheel-card">
+<div class="wheel-vis" id="wheelIntelligence"><div class="pointer"></div><div class="wheel-spokes"></div></div>
+<textarea id="inputIntelligence" rows="10">Ignorant (10)
+Novice (20)
+Apprenti (30)
+Curieux (40)
+Averti (50)
+Savant (60)
+Érudit (70)
+Génie (80)
+Prodige (90)
+Omniscient (100)</textarea>
+<button class="spin-button" onclick="spinOnly('intelligence')">Spin</button>
+<button class="next-button" onclick="goNext('intelligence','weapon')">Suivant</button>
+<div class="selected-values" id="selectedIntelligence">Sélection: -</div>
+</div>
+</div>
+
+<!-- Arme Panel -->
+<div id="weaponPanel" class="panel">
+<h2>Arme</h2>
+<div class="wheel-card">
+<div class="wheel-vis" id="wheelWeapon"><div class="pointer"></div><div class="wheel-spokes"></div></div>
+<textarea id="inputWeapon" rows="50">
+Épée (50)
+Sabre laser (100)
+Hache (70)
+Faux (60)
+Arc (40)
+Bâton magique (80)
+Gant de puissance (90)
+Fruits du démon (100)
+Kunai (30)
+Shuriken (20)
+Mjolnir (120)
+Bouclier vibranium (110)
+Anneau de Green Lantern (95)
+Kusanagi (85)
+Excalibur (100)
+Trident (90)
+Katana (80)
+Boomerang (40)
+Épée de glace (70)
+Fléau (60)
+Masse (50)
+Épée de feu (85)
+Lance (60)
+Pistolet magique (45)
+Épée longue (55)
+Sabre fantôme (65)
+Glaive (70)
+Hache de guerre (75)
+Arbalète (50)
+Épée runique (80)
+Épée de lumière (90)
+Épée de ténèbres (90)
+Marteau de Thor (100)
+Sabre ancestral (85)
+Arc elfique (60)
+Baguette magique (70)
+Bouclier de force (80)
+Fusil blaster (90)
+Katana démoniaque (95)
+Hache du géant (100)
+Sabre de samouraï (60)
+Lance du dragon (85)
+Épée du roi (75)
+Gantelet de puissance (90)
+Clé mystique (50)
+Sceptre magique (70)
+Bâton de feu (60)
+Dague venimeuse (45)
+Épée runique (85)
+</textarea>
+<button class="spin-button" onclick="spinOnly('weapon')">Spin</button>
+<button class="next-button" onclick="goNext('weapon','power')">Suivant</button>
+<div class="selected-values" id="selectedWeapon">Sélection: -</div>
+</div>
+</div>
+
+<!-- Pouvoir Panel -->
+<div id="powerPanel" class="panel">
+<h2>Pouvoir</h2>
+<div class="wheel-card">
+<div class="wheel-vis" id="wheelPower"><div class="pointer"></div><div class="wheel-spokes"></div></div>
+<textarea id="inputPower" rows="50">
+Télékinésie (80)
+Pyrokinésie (90)
+Cryokinésie (85)
+Invisibilité (75)
+Super force (100)
+Super vitesse (95)
+Vol (90)
+Contrôle mental (85)
+Téléportation (80)
+Guérison (75)
+Vision laser (85)
+Intangibilité (80)
+Contrôle du temps (100)
+Contrôle de l’espace (100)
+Électricité (85)
+Magnétisme (80)
+Métamorphose (75)
+Poison (70)
+Régénération (80)
+Force cosmique (100)
+Clairvoyance (85)
+Création d’illusion (75)
+Super intelligence (95)
+Pyroblast (90)
+Glace extrême (85)
+Foudre divine (100)
+Omniscience (100)
+Contrôle de l’eau (80)
+Contrôle du feu (85)
+Contrôle de la terre (80)
+Contrôle de l’air (80)
+Télépathie (85)
+Hypnose (75)
+Vague d’énergie (90)
+Manipulation gravitationnelle (95)
+Création d’objets (80)
+Télékinésie avancée (90)
+Super agilité (85)
+Poids lourd (80)
+Invisibilité totale (90)
+Création de portail (95)
+Force surhumaine (100)
+Bouclier énergétique (90)
+Projection astrale (85)
+Contrôle de la lumière (80)
+Contrôle de l’ombre (85)
+Vitesse extrême (95)
+Dissimulation (80)
+Pyrokinésie avancée (95)
+</textarea>
+<button class="spin-button" onclick="spinOnly('power')">Spin</button>
+<button class="next-button" onclick="goNext('power','plotTwist')">Suivant</button>
+<div class="selected-values" id="selectedPower">Sélection: -</div>
+</div>
+</div>
+
+<!-- Plot Twist Panel -->
+<div id="plotTwistPanel" class="panel">
+<h2>Plot Twist</h2>
+<div class="wheel-card">
+<div class="wheel-vis" id="wheelPlotTwist"><div class="pointer"></div><div class="wheel-spokes"></div></div>
+<textarea id="inputPlotTwist" rows="30">
+Double maléfique
+Identité cachée
+Antagoniste secret
+Trahison inattendue
+Allié devenu ennemi
+Pouvoir incontrôlable
+Prophétie révélée
+Retour du passé
+Héritage mystérieux
+Objet magique volé
+Piège mortel
+Amour interdit
+Sacrifice héroïque
+Transformation radicale
+Illusion parfaite
+Secret de famille
+Double vie révélée
+Rivalité intense
+Amnésie soudaine
+Désastre naturel
+Invasion extraterrestre
+Créature libérée
+Mutation dangereuse
+Pouvoir perdu
+Complice inconnu
+Changement d’alliance
+Trahison amicale
+Échec critique
+Nouvelle menace
+Rédemption inattendue
+</textarea>
+<button class="spin-button" onclick="spinOnly('plotTwist')">Spin</button>
+<button class="next-button" onclick="goNext('plotTwist','summary')">Suivant</button>
+<div class="selected-values" id="selectedPlotTwist">Sélection: -</div>
+</div>
+</div>
+
+
+<!-- Summary Panel -->
+<div id="summaryPanel" class="panel">
+<h2>Récapitulatif</h2>
+<div class="result-box" id="summaryBox"></div>
+<input type="file" id="photoInput" accept="image/*">
+<button onclick="saveCharacter()">Sauvegarder le personnage</button>
+<button onclick="returnMenu()">Recommencer</button>
+</div>
+
+<!-- Saved Characters Panel -->
+<div id="savedPanel" class="panel">
+<h2>Mes personnages</h2>
+<div class="character-list" id="characterList"></div>
+<button onclick="returnMenu()">Retour au menu</button>
+</div>
+
+<!-- Arena Panel -->
+<div id="arenaPanel" class="panel">
+<h2>Arène</h2>
+<button onclick="fightArena()">Tirer au sort 2 personnages</button>
+<div class="result-box" id="arenaResult"></div>
+<button onclick="returnMenu()">Retour au menu</button>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    let selections = {};
+    let savedCharacters = [];
+
+    function capitalize(s){ return s.charAt(0).toUpperCase() + s.slice(1); }
+
+    window.returnMenu = function(){
+        selections = {};
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        document.getElementById('menuPanel').classList.add('active');
+    }
+
+    window.nextPanel = function(panel){
+        if(panel === 'name'){
+            document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+            document.getElementById('namePanel').classList.add('active');
+            return;
+        }
+        const name = document.getElementById('charNameInput').value.trim();
+        if(!name){ alert('Veuillez entrer un nom'); return; }
+        selections.name = name;
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        document.getElementById(panel+'Panel').classList.add('active');
+    }
+
+    window.spinOnly = function(type){
+        const inputEl = document.getElementById('input'+capitalize(type));
+        const lines = inputEl.value.split('\n').filter(l => l.trim() !== '');
+        if(lines.length === 0) return;
+        const choiceIndex = Math.floor(Math.random()*lines.length);
+        const spokes = document.querySelector('#wheel'+capitalize(type)+' .wheel-spokes');
+        const anglePerSlice = 360/lines.length;
+        const rotation = 5*360 + choiceIndex*anglePerSlice + anglePerSlice/2;
+        spokes.innerHTML = '';
+        lines.forEach((line,i) => {
+            const slice = document.createElement('div');
+            slice.className = 'slice';
+            slice.style.background = i%2 === 0 ? 'rgba(212,166,69,0.3)' : 'rgba(0,0,0,0.3)';
+            slice.style.transform = `rotate(${i*anglePerSlice}deg) translate(-50%,-100%)`;
+            slice.innerText = line;
+            spokes.appendChild(slice);
+        });
+        spokes.style.transform = `rotate(${rotation}deg)`;
+        setTimeout(() => {
+            selections[type] = lines[choiceIndex];
+            document.getElementById('selected'+capitalize(type)).innerText = 'Sélection: '+lines[choiceIndex];
+        }, 4000);
+    }
+
+    window.goNext = function(current,nextPanelId){
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        if(nextPanelId === 'summary') showSummary();
+        else document.getElementById(nextPanelId+'Panel').classList.add('active');
+    }
+
+    window.showSummary = function(){
+        let summary='';
+        for(let key in selections){ summary += capitalize(key)+': '+selections[key]+'\n'; }
+        document.getElementById('summaryBox').innerText = summary;
+        document.getElementById('summaryPanel').classList.add('active');
+    }
+
+    window.saveCharacter = function(){
+        const fileInput = document.getElementById('photoInput');
+        let photoURL = '';
+        if(fileInput.files.length>0){
+            const reader = new FileReader();
+            reader.onload = function(e){
+                photoURL = e.target.result;
+                savedCharacters.push({...selections, photo: photoURL});
+                alert('Personnage sauvegardé !');
+                returnMenu();
+            };
+            reader.readAsDataURL(fileInput.files[0]);
+        } else {
+            savedCharacters.push({...selections, photo: photoURL});
+            alert('Personnage sauvegardé !');
+            returnMenu();
+        }
+    }
+
+    window.showSavedCharacters = function(){
+        const listDiv = document.getElementById('characterList');
+        listDiv.innerHTML = '';
+        savedCharacters.forEach(c => {
+            const card = document.createElement('div'); card.className='character-card';
+            if(c.photo){ const img = document.createElement('img'); img.src=c.photo; card.appendChild(img); }
+            const pre = document.createElement('pre'); pre.innerText = Object.keys(c).filter(k => k !== 'photo').map(k => capitalize(k)+': '+c[k]).join('\n');
+            card.appendChild(pre);
+            listDiv.appendChild(card);
+        });
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        document.getElementById('savedPanel').classList.add('active');
+    }
+
+    window.showArena = function(){
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        document.getElementById('arenaPanel').classList.add('active');
+    }
+
+    window.fightArena = function(){
+        if(savedCharacters.length<2){ alert('Il faut au moins 2 personnages !'); return;}
+        let idx1 = Math.floor(Math.random()*savedCharacters.length);
+        let idx2 = Math.floor(Math.random()*savedCharacters.length);
+        while(idx2 === idx1) idx2 = Math.floor(Math.random()*savedCharacters.length);
+        const p1 = savedCharacters[idx1]; const p2 = savedCharacters[idx2];
+
+        function getPoints(p){
+            let total=0;
+            ['force','intelligence','speed','resistance'].forEach(stat => {
+                const val=p[stat]; 
+                if(val){ 
+                    const match=val.match(/\((\d+)\)/);
+                    if(match) total+=parseInt(match[1]); 
+                }
+            });
+            return total;
+        }
+
+        const score1 = getPoints(p1); 
+        const score2 = getPoints(p2);
+        const winner = score1>=score2 ? p1 : p2;
+        document.getElementById('arenaResult').innerText = `${p1.name} (${score1}) vs ${p2.name} (${score2})\nGagnant: ${winner.name}`;
+    }
+});
+</script>
+</body>
+</html>
